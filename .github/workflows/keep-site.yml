@@ -1,0 +1,25 @@
+# Puts a finished web build that was kept as an artifact on this branch.
+name: keep-site
+on:
+  push:
+    branches: [web-build]
+    paths: [".github/workflows/keep-site.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: web-build, fetch-depth: 1 }
+      - uses: actions/download-artifact@v4
+        with: { name: web-site, path: /tmp/site, run-id: "51235867513", github-token: "${{ github.token }}" }
+      - run: |
+          test -f /tmp/site/index.html
+          rm -rf web-site && mv /tmp/site web-site && git add -f web-site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Web build of the site"
+          for i in 1 2 3; do git pull -q --rebase origin web-build && git push origin HEAD:web-build && break; sleep 5; done
+          du -sh web-site

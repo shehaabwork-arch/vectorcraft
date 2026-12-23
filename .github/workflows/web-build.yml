@@ -1,0 +1,101 @@
+# Builds the browser version (WebAssembly) and keeps the finished site as an artifact and under web-site/ on this branch.
+# The compile is saved before the later steps, so a second try is quick.
+name: web-build
+on:
+  push:
+    branches: [web-build]
+    paths: [".github/workflows/web-build.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: web-build
+  cancel-in-progress: true
+env:
+  # Smaller code and no debug info: less for wasm-bindgen to hold in memory.
+  CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+  CARGO_PROFILE_RELEASE_DEBUG: "0"
+  CARGO_PROFILE_RELEASE_STRIP: debuginfo
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: never
+  VECTORCRAFT_PACKAGED: "1"
+  VECTORCRAFT_BUILD_SHA: 12c930f1412888194ee288481681ae4f0e5e7d3d
+  VECTORCRAFT_BUILD_DATE: "2026-12-23"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - name: Room and memory
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          free -h; nproc; df -h /
+          # Cargo compares file times: the same ones on every run, so what is cached stays fresh.
+          git ls-files -z | xargs -0 touch -h -d 2026-01-01T00:00:00Z
+      - name: Fonts and tools
+        run: |
+          git clone -q --depth 1 https://github.com/storytold/craft-fonts "$RUNNER_TEMP/craft-fonts"
+          find "$RUNNER_TEMP/craft-fonts" -type f -exec touch -d 2026-01-01T00:00:00Z {} +
+          echo "CRAFT_FONTS_DIR=$RUNNER_TEMP/craft-fonts" >> "$GITHUB_ENV"
+          rustup toolchain install && rustup target add wasm32-unknown-unknown && rustc -vV
+          curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin trunk
+          mkdir -p "$RUNNER_TEMP/binaryen" && curl -fsSL https://github.com/WebAssembly/binaryen/releases/download/version_133/binaryen-version_133-x86_64-linux.tar.gz | tar -xz --strip-components=1 -C "$RUNNER_TEMP/binaryen"
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: web-build-s-${{ github.run_id }}
+          restore-keys: web-build-s-
+      - name: Compile
+        run: |
+          cargo build --release --target wasm32-unknown-unknown --manifest-path apps/vectorcraft-web/Cargo.toml --bin vectorcraft-web
+          cargo build --release --target wasm32-unknown-unknown --manifest-path apps/vectorcraft-plugin-worker/Cargo.toml --bin vectorcraft-plugin-worker
+          ls -l target/wasm32-unknown-unknown/release/*.wasm; du -sh target; df -h /
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: web-build-s-${{ github.run_id }}
+      - name: Page (wasm-bindgen, no optimiser)
+        run: |
+          sed -i 's/data-wasm-opt="z"/data-wasm-opt="0"/g' apps/vectorcraft-web/index.html
+          (while sleep 30; do free -m | sed -n 2,3p | tr '\n' ' '; ps -eo rss,etimes,comm --sort=-rss | sed -n 2p; done) & W=$!
+          (cd apps/vectorcraft-web && trunk build --release) || { kill $W; exit 1; }
+          kill $W
+          bash packaging/web/package.sh --skip-build
+          mkdir -p site-zip site && unzip -q "$(ls dist/release/*web*.zip | head -1)" -d site-zip && cp -R site-zip/*/. site/
+          for f in LICENSE-MIT LICENSE-APACHE NOTICE; do test -s "site/$f"; done
+          test -d site/fonts || echo "::warning::no fonts folder"
+          mkdir -p site/licenses/assets && cp assets/fonts/OFL-*.txt assets/icons/LICENSE-*.txt site/licenses/assets/
+          rm -f site/README.md site/HOSTING.md site/ASSETS.md site/.htaccess site/_headers
+      - name: Light optimising (kept only if it finishes)
+        continue-on-error: true
+        timeout-minutes: 60
+        run: |
+          for w in site/*_bg.wasm; do
+            ls -l "$w"
+            if "$RUNNER_TEMP/binaryen/bin/wasm-opt" -O1 --enable-simd --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-extended-const "$w" -o /tmp/o.wasm; then mv /tmp/o.wasm "$w"; ls -l "$w"; fi
+          done
+      - name: A file over 95 MB goes in gzipped (GitHub's limit is 100)
+        if: always()
+        run: |
+          [ -f site/index.html ] || exit 0
+          find site -type f -size +95M -exec sha256sum {} \; -exec gzip -9 -n {} \;
+          du -sh site; find site -type f -printf '%s %p\n' | sort -n | tail -12; find site -type f -size +99M
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: web-site, path: site, retention-days: 30, if-no-files-found: warn }
+      - name: Keep it on this branch
+        run: |
+          rm -rf web-site && mv site web-site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f web-site && git commit -q -m "Web build of the site" && git push origin HEAD:web-build

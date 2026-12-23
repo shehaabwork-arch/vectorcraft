@@ -1,4 +1,4 @@
-# Builds the browser versions (WebAssembly) of GridCraft and WordCraft and keeps each finished site under web-site-<app>/ here.
+# Builds the browser versions (WebAssembly) of the rest of the Craft apps and keeps each finished site under web-site-<app>/ here.
 name: office-web
 on:
   push:
@@ -23,6 +23,14 @@ jobs:
         include:
           - { app: gridcraft, sha: 9409474bd8307d0e6486934c9b51cbb25de41952 }
           - { app: wordcraft, sha: 2082c6265a5bad3c2cf3db4d6f3678a48c75c9a5 }
+          - { app: anicraft, sha: 3466648aa8061c1be02d08f400b600b4163254fd }
+          - { app: figcraft, sha: c0ce95477d0ca03601dc17beabf9199db3aa19c5 }
+          - { app: filmcraft, sha: 9d3851fa2aae2d335bf95ca773a4df5f8b68c735 }
+          - { app: lightcraft, sha: 9c99261c9ef2e16ca0cdc8b24888bac507c3ed71 }
+          - { app: loopcraft, sha: eab09b7145ce4a3bab6ed1948611419db3d61b79 }
+          - { app: materialcraft, sha: 4266ac2d1e97193f2db6aac2cbc83e0d9fd9b086 }
+          - { app: soundcraft, sha: 66cc5b7b3a7c79396801a32123d381b8fa8e64a2 }
+          - { app: texturecraft, sha: 8d5f47c709968382cc99a07f168f26ec5fb6a6a9 }
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -55,10 +63,11 @@ jobs:
             target
           key: office-${{ matrix.app }}-${{ github.run_id }}
           restore-keys: office-${{ matrix.app }}-
-      - name: Compile
+      - name: Build (no optimiser yet)
         run: |
-          cargo build --release --locked --target wasm32-unknown-unknown --manifest-path apps/${{ matrix.app }}-web/Cargo.toml --bin ${{ matrix.app }}-web
-          ls -l target/wasm32-unknown-unknown/release/*.wasm; du -sh target; df -h /
+          find apps crates web -name index.html -not -path '*/node_modules/*' 2>/dev/null | xargs -r sed -i 's/data-wasm-opt="[^"]*"/data-wasm-opt="0"/g'
+          bash packaging/web/package.sh
+          du -sh target; df -h /
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -67,11 +76,10 @@ jobs:
             ~/.cargo/git
             target
           key: office-${{ matrix.app }}-${{ github.run_id }}
-      - name: Page (wasm-bindgen, no optimiser)
+      - name: The finished page, with its licences
         run: |
-          sed -i 's/data-wasm-opt="z"/data-wasm-opt="0"/g' apps/${{ matrix.app }}-web/index.html
-          bash packaging/web/package.sh
-          mkdir -p site-zip site && unzip -q "$(find . -path ./target -prune -o -name '*-web-*.zip' -print | head -1)" -d site-zip && cp -R site-zip/*/. site/
+          mkdir -p site-zip site && unzip -q "$(find . -path ./target -prune -o -name '*-web-*.zip' -print | head -1)" -d site-zip && if [ -f site-zip/index.html ]; then cp -R site-zip/. site/; else cp -R site-zip/*/. site/; fi
+          test -s site/index.html
           for f in LICENSE-MIT LICENSE-APACHE NOTICE; do [ -s "site/$f" ] || cp "$f" site/; done
           mkdir -p site/licenses/assets && find assets -name 'OFL*' -o -name 'LICENSE*' | xargs -r cp -t site/licenses/assets/
           rm -f site/README.md site/HOSTING.md site/.htaccess site/_headers

@@ -1,0 +1,108 @@
+# Builds the browser versions (WebAssembly) of the rest of the Craft apps and keeps each finished site under web-site-<app>/ here.
+name: office-web-4
+on:
+  push:
+    branches: [web-build]
+    paths: [".github/workflows/office-web-4.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: office-web-4
+  cancel-in-progress: true
+env:
+  CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+  CARGO_PROFILE_RELEASE_DEBUG: "0"
+  CARGO_PROFILE_RELEASE_STRIP: debuginfo
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: never
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: materialcraft, sha: 4266ac2d1e97193f2db6aac2cbc83e0d9fd9b086 }
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: "shehaabwork-arch/${{ matrix.app }}", ref: "${{ matrix.sha }}", lfs: true, persist-credentials: false }
+      - name: Room and memory
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          free -h; nproc; df -h /
+          git ls-files -z | xargs -0 touch -h -d 2026-01-01T00:00:00Z
+      - name: Fonts, words and tools
+        run: |
+          git clone -q --depth 1 https://github.com/storytold/craft-fonts "$RUNNER_TEMP/craft-fonts"
+          echo "CRAFT_FONTS_DIR=$RUNNER_TEMP/craft-fonts" >> "$GITHUB_ENV"
+          if [ -f craft-i18n.rev ]; then
+            git clone -q https://github.com/storytold/craft-i18n "$RUNNER_TEMP/craft-i18n" && git -C "$RUNNER_TEMP/craft-i18n" checkout -q "$(tr -d '[:space:]' < craft-i18n.rev)"
+            echo "CRAFT_I18N_DIR=$RUNNER_TEMP/craft-i18n" >> "$GITHUB_ENV"
+          fi
+          find "$RUNNER_TEMP/craft-fonts" -type f -exec touch -d 2026-01-01T00:00:00Z {} +
+          rustup toolchain install stable --profile minimal && rustup default stable && rustup target add wasm32-unknown-unknown && rustc -vV
+          curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin trunk
+          mkdir -p "$RUNNER_TEMP/binaryen" && curl -fsSL https://github.com/WebAssembly/binaryen/releases/download/version_133/binaryen-version_133-x86_64-linux.tar.gz | tar -xz --strip-components=1 -C "$RUNNER_TEMP/binaryen"
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: office-${{ matrix.app }}-${{ github.run_id }}
+          restore-keys: office-${{ matrix.app }}-
+      - name: Build
+        run: |
+          # FigCraft checks its own size: it needs the makers' optimiser setting.
+          [ "${{ matrix.app }}" = figcraft ] || find apps crates web -name index.html -not -path '*/node_modules/*' 2>/dev/null | xargs -r sed -i 's/data-wasm-opt="[^"]*"/data-wasm-opt="0"/g'
+          # The size check is for a host with a 25 MiB file limit; ours has none and serves the file gzipped.
+          [ "${{ matrix.app }}" != figcraft ] || { grep -rlE '26214400|25 \* 1024 \* 1024' packaging xtask scripts apps tools 2>/dev/null | xargs -r sed -i -E 's/26214400|25 \* 1024 \* 1024/60000000/g'; grep -rn 60000000 packaging xtask scripts apps tools 2>/dev/null | head; }
+          bash packaging/web/package.sh
+          du -sh target; df -h /
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: office-${{ matrix.app }}-${{ github.run_id }}
+      - name: The finished page, with its licences
+        run: |
+          mkdir -p site-zip site && unzip -q "$(find . -path ./target -prune -o -name '*-web-*.zip' -print | head -1)" -d site-zip && if [ -f site-zip/index.html ]; then cp -R site-zip/. site/; else cp -R site-zip/*/. site/; fi
+          test -s site/index.html
+          for f in LICENSE-MIT LICENSE-APACHE NOTICE; do [ -s "site/$f" ] || cp "$f" site/; done
+          mkdir -p site/licenses/assets && find assets -name 'OFL*' -o -name 'LICENSE*' | xargs -r cp --backup=numbered -t site/licenses/assets/
+          rm -f site/README.md site/HOSTING.md site/.htaccess site/_headers
+      - name: Light optimising (kept only if it finishes)
+        continue-on-error: true
+        timeout-minutes: 60
+        run: |
+          for w in site/*_bg.wasm; do
+            if "$RUNNER_TEMP/binaryen/bin/wasm-opt" -O1 --enable-simd --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-extended-const "$w" -o /tmp/o.wasm; then mv /tmp/o.wasm "$w"; fi; ls -l "$w"
+          done
+      - name: A file over 95 MB goes in gzipped (GitHub's limit is 100)
+        run: |
+          find site -type f -size +95M -exec sha256sum {} \; -exec gzip -9 -n {} \;
+          du -sh site; find site -type f -printf '%s %p\n' | sort -n | tail -8
+      - uses: actions/upload-artifact@v4
+        with: { name: "web-site-${{ matrix.app }}", path: site, retention-days: 30 }
+  keep:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: web-build, fetch-depth: 1 }
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/sites, pattern: "web-site-*" }
+      - name: Keep them on this branch
+        run: |
+          for d in /tmp/sites/web-site-*; do n=$(basename "$d"); rm -rf "$n"; mv "$d" "$n"; git add -f "$n"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Web builds of the office apps" && git pull -q --rebase origin web-build && git push origin HEAD:web-build
+# started 2026-12-23

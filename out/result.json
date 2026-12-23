@@ -1,0 +1,122 @@
+[
+ {
+  "kind": "mac",
+  "app": "gridcraft",
+  "sec": 5,
+  "log": [
+   "ready"
+  ],
+  "gpu": false,
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15",
+  "page": "",
+  "said": [
+   "[gridcraft_web::web] gridcraft-web/src/web.rs:174: preferences: browser storage is unavailable",
+   "[eframe::web::app_runner] eframe/src/web/app_runner.rs:356: Unhandled egui viewport command: Title(\"Book1\") - not implemented in web backend",
+   "The resource https://glareadv.com/apps/gridcraft/gridcraft-web-45bc24e2e57ed42.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+  ]
+ },
+ {
+  "kind": "mac",
+  "app": "wordcraft",
+  "sec": 6,
+  "log": [
+   "ready"
+  ],
+  "gpu": false,
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15",
+  "page": "",
+  "said": [
+   "[wordcraft_web::web] wordcraft-web/src/web.rs:85: preferences: LoadReport { dir: Some(\"wordcraft\"), rule: \"override\", warning: None, source: Defaults, damaged: None, broken_moved_to: None, section_errors: [], migrated_from: None, read_only: Some(DirNotWritable(Custom { kind: PermissionDenied, error:",
+   "[wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:112: no stored fonts: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a87b9.js:1873:34\nhandleError@https://glareadv.com",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font almarai-400.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font almarai-700.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font cairo-400.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a87",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font cairo-700.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a87",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font el-messiri-400.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c78",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font el-messiri-700.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c78",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font ibm-plex-sans-arabic-400.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font ibm-plex-sans-arabic-700.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web"
+  ]
+ },
+ {
+  "kind": "mac",
+  "app": "deckcraft",
+  "sec": 5,
+  "log": [
+   "ready"
+  ],
+  "gpu": false,
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15",
+  "page": "",
+  "said": [
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.copy, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.cut, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.delete, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.paste, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.redo, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.undo, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines show.end, which a linked command set defines: the set's definition is the command's",
+   "The resource https://glareadv.com/apps/deckcraft/deckcraft-web-fc80332b44c50d29.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+  ]
+ },
+ {
+  "kind": "ipad",
+  "app": "gridcraft",
+  "sec": 2,
+  "log": [
+   "ready"
+  ],
+  "gpu": false,
+  "ua": "Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+  "page": "",
+  "said": [
+   "[gridcraft_web::web] gridcraft-web/src/web.rs:174: preferences: browser storage is unavailable",
+   "[eframe::web::app_runner] eframe/src/web/app_runner.rs:356: Unhandled egui viewport command: Title(\"Book1\") - not implemented in web backend",
+   "The resource https://glareadv.com/apps/gridcraft/gridcraft-web-45bc24e2e57ed42.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+  ]
+ },
+ {
+  "kind": "ipad",
+  "app": "wordcraft",
+  "sec": 4,
+  "log": [
+   "ready"
+  ],
+  "gpu": false,
+  "ua": "Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+  "page": "",
+  "said": [
+   "[wordcraft_web::web] wordcraft-web/src/web.rs:85: preferences: LoadReport { dir: Some(\"wordcraft\"), rule: \"override\", warning: None, source: Defaults, damaged: None, broken_moved_to: None, section_errors: [], migrated_from: None, read_only: Some(DirNotWritable(Custom { kind: PermissionDenied, error:",
+   "[wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:112: no stored fonts: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a87b9.js:1873:34\nhandleError@https://glareadv.com",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font almarai-400.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font almarai-700.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font cairo-400.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a87",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font cairo-700.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c7861a87",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font el-messiri-400.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c78",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font el-messiri-700.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web-af8d22c78",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font ibm-plex-sans-arabic-400.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web",
+   "ERROR: [wordcraft_web::web::font_store] wordcraft-web/src/web/font_store.rs:72: couldn't keep the font ibm-plex-sans-arabic-700.ttf for the next visit: JsValue(SecurityError: IDBFactory.open() called in an invalid security context\nopen@[native code]\n@https://glareadv.com/apps/wordcraft/wordcraft-web"
+  ]
+ },
+ {
+  "kind": "ipad",
+  "app": "deckcraft",
+  "sec": 3,
+  "log": [
+   "ready"
+  ],
+  "gpu": false,
+  "ua": "Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+  "page": "",
+  "said": [
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.copy, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.cut, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.delete, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.paste, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.redo, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines edit.undo, which a linked command set defines: the set's definition is the command's",
+   "[craft_ui_contract::runtime::commands::board] ui-contract/src/runtime/commands/board.rs:1244: the app catalog defines show.end, which a linked command set defines: the set's definition is the command's",
+   "The resource https://glareadv.com/apps/deckcraft/deckcraft-web-fc80332b44c50d29.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+  ]
+ }
+]

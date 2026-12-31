@@ -165,7 +165,7 @@ pub fn root_theme(prefs: &Prefs) -> (ThemeId, ModeChoice, Option<Rgba>) {
 /// and 11.5-point captions, so they read at 12, 11.5 and 10.5 points, on the rows those nominal sizes gave.
 const SIZES: &[u8] = br#"{
     "all": {
-        "radius.button": 4,
+        "radius.button": 6,
         "stroke.icon": 0.0625,
         "typography.display.size": 24,
         "typography.display.line_height": 29,
@@ -196,9 +196,9 @@ const SIZES: &[u8] = br#"{
         "size.bar.tab_large": 44,
         "space.pad.regular": 10,
         "space.gap.row": 6,
-        "radius.control": 5,
-        "radius.surface": 8,
-        "radius.window": 10,
+        "radius.control": 9,
+        "radius.surface": 16,
+        "radius.window": 20,
         "size.dialog.button": 72,
         "size.dialog.button_height": 28,
         "size.row.menu": 24,

@@ -3,7 +3,7 @@
 use craft_geom::{BezPath, Point, Rect};
 use serde::{Deserialize, Serialize};
 
-use crate::repeater_path::{PathPlacement, visit_path_placements};
+use crate::repeater_path::{PathPlacement, covering_steps, visit_path_placements};
 use crate::repeater_radial::{
     PolygonalSpec, RadialExtent, RingSpacing, SpiralSpec, checked_polygonal_guide, checked_spiral_guide, sunflower_select, visit_concentric_guides,
     visit_swirling_guides,
@@ -107,23 +107,24 @@ impl RepeaterRadial {
             && (0.125..=8.0).contains(&self.density)
     }
 
-    /// The Sunflower selection: `accept` is called once for each candidate placement, and the
-    /// values it returned for the selected ones come back in the selection's order.
+    /// The Sunflower selection: `accept` is called once for each candidate placement, with its index
+    /// in its round of candidates, and the values it returned for the selected ones come back in the
+    /// selection's order.
     pub(super) fn sunflower_select<T>(
         &self,
         area: Rect,
         path: &RepeaterPath,
         source_height: f64,
-        mut accept: impl FnMut(PathPlacement) -> Option<T>,
+        mut accept: impl FnMut(usize, PathPlacement) -> Option<T>,
     ) -> Vec<T> {
         let extent = radial_extent(area, self.inner_radius);
         let step = path.spacing + if self.absolute_spacing { 0.0 } else { source_height * path.scaling / 100.0 };
-        let count = if path.fixed_count > 0 { path.fixed_count as usize } else { (area.area() / (step * step)).ceil() as usize };
+        let count = if path.fixed_count > 0 { path.fixed_count as usize } else { covering_steps(area.area() / (step * step)) as usize };
         let placement = |at: Point| {
             let direction = at - extent.center;
             PathPlacement { at, angle: direction.y.atan2(direction.x) + std::f64::consts::FRAC_PI_2 }
         };
-        sunflower_select(extent, count, self.density, |at| accept(placement(at)))
+        sunflower_select(extent, count, self.density, |index, at| accept(index, placement(at)))
     }
 
     pub(super) fn visit<'w>(
@@ -138,7 +139,9 @@ impl RepeaterRadial {
         let gap = self.gap + if path.fixed_segment_gap { 0.0 } else { source_height * path.scaling / 100.0 };
         let inner = self.inner_radius + if geometry == RepeaterGeometry::OffsetSpiral { self.inner_turns * gap } else { 0.0 };
         let extent = radial_extent(area, inner);
-        let spiral = SpiralSpec { gap, decay: self.decay, clockwise: self.clockwise, reversed: self.reversed };
+        // Reversed is an option of Offset Spiral. The other spirals keep the saved value and leave it out.
+        let reversed = self.reversed && geometry == RepeaterGeometry::OffsetSpiral;
+        let spiral = SpiralSpec { gap, decay: self.decay, clockwise: self.clockwise, reversed };
         if geometry == RepeaterGeometry::Concentric
             && self.insert_center
             && inner == 0.0
@@ -236,6 +239,30 @@ mod tests {
     }
 
     #[test]
+    fn only_an_offset_spiral_reads_reversed() {
+        let path = RepeaterPath { fixed_count: 5, ..RepeaterPath::default() };
+        let area = Rect::new(-50.0, -50.0, 50.0, 50.0);
+        let placed = |geometry, reversed| {
+            let radial = RepeaterRadial { reversed, ..RepeaterRadial::default() };
+            let mut places = vec![];
+            let mut work = LayoutWork::new(1_000_000, None);
+            radial
+                .visit(geometry, area, &path, 1.0, &mut work, |place, _| {
+                    places.push((place.at, place.angle));
+                    Some(true)
+                })
+                .unwrap();
+            assert!(places.len() > 1, "{geometry:?} places {} copies", places.len());
+            places
+        };
+        for (geometry, reads) in
+            [(RepeaterGeometry::Spiral, false), (RepeaterGeometry::PolygonalSpiral, false), (RepeaterGeometry::OffsetSpiral, true)]
+        {
+            assert_eq!(placed(geometry, true) != placed(geometry, false), reads, "{geometry:?}");
+        }
+    }
+
+    #[test]
     fn rejected_radial_candidates_do_not_consume_the_drawing_budget() {
         let radial = RepeaterRadial { arms: 1, twirl: 0.0, ..RepeaterRadial::default() };
         let path = RepeaterPath { spacing: 0.001, ..RepeaterPath::default() };
@@ -265,7 +292,7 @@ mod tests {
         let area = Rect::new(-50.0, -50.0, 50.0, 50.0);
         // Accept the right half, so the selection needs more than one round of candidates.
         let mut tested = vec![];
-        let kept = radial.sunflower_select(area, &path, 1.0, |place| {
+        let kept = radial.sunflower_select(area, &path, 1.0, |_, place| {
             tested.push(place.at);
             (place.at.x > 0.0).then_some(tested.len() - 1)
         });
